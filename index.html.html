@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Задачи на день</title>
+<meta name="claude:search" content="Список задач на день для телефона. Вы записываете дела, а большая кнопка «Сделал» вычёркивает следующую задачу анимированной линией, как ручкой в блокноте. Холодная бумажная палитра с синим чернильным акцентом. Похоже на простой to-do или чек-лист.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Задачи">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E8EDF5; --surface:#F7F9FC; --ink:#18213B; --muted:#8892A8; --line:#CBD3E3;
+  --accent:#2A3FD8; --accent-ink:#FFFFFF; --done:#9AA3B8;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141F; --surface:#1A2030; --ink:#EDF0F8; --muted:#7D87A0; --line:#2B3349;
+    --accent:#6C7DFF; --accent-ink:#0B1030; --done:#5B6580; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141F; --surface:#1A2030; --ink:#EDF0F8; --muted:#7D87A0; --line:#2B3349;
+  --accent:#6C7DFF; --accent-ink:#0B1030; --done:#5B6580; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:'Onest',-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:28px 22px 190px}
+header{margin-bottom:26px}
+.date{margin:0 0 6px;font-size:15px;color:var(--muted);font-weight:500}
+h1{margin:0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.bar{margin-top:16px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .5s cubic-bezier(.3,.8,.3,1)}
+.count{margin:8px 0 0;font-size:14px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;gap:14px;padding:16px 4px 16px 14px;border-bottom:1px solid var(--line);
+  position:relative;transition:background .3s}
+li.current{background:var(--surface);border-radius:14px;border-bottom-color:transparent;margin:4px 0;
+  box-shadow:inset 4px 0 0 var(--accent)}
+.dot{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;border:2px solid var(--line);
+  background:none;padding:0;display:grid;place-items:center;color:transparent;cursor:pointer;transition:all .3s}
+li.current .dot{border-color:var(--accent)}
+li.done .dot{background:var(--done);border-color:var(--done);color:var(--bg)}
+.txt{flex:1;font-size:19px;line-height:1.35;font-weight:500;word-break:break-word;cursor:pointer;padding-top:1px}
+.txt span{background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;
+  background-position:0 58%;background-size:0% 3px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  transition:background-size .55s cubic-bezier(.6,.1,.2,1),color .5s .15s}
+li.striking .txt span,li.done .txt span{background-size:100% 3px;color:var(--done)}
+li.done .txt span{background-image:linear-gradient(var(--done),var(--done))}
+li.striking .txt span{background-image:linear-gradient(var(--accent),var(--accent))}
+.del{flex:none;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 10px;cursor:pointer;opacity:.6}
+.empty{padding:40px 8px;text-align:center;color:var(--muted);font-size:17px;line-height:1.5}
+.clear{display:block;margin:22px auto 0;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;padding:10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to top,var(--bg) 78%,transparent)}
+.dock-in{max-width:520px;margin:0 auto}
+.add{display:flex;gap:10px;margin-bottom:12px}
+.add input{flex:1;min-width:0;font:inherit;font-size:17px;color:var(--ink);background:var(--surface);
+  border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;outline:none}
+.add input:focus-visible{border-color:var(--accent)}
+.add input::placeholder{color:var(--muted)}
+.add button{flex:none;width:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);
+  color:var(--ink);font-size:26px;cursor:pointer}
+.go{width:100%;border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);
+  font:inherit;font-size:21px;font-weight:700;padding:19px;cursor:pointer;transition:transform .12s,opacity .3s}
+.go:active{transform:scale(.97)}
+.go:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="date" id="date"></p>
+    <h1>Задачи на день</h1>
+    <div class="bar"><i id="fill"></i></div>
+    <p class="count" id="count"></p>
+  </header>
+  <ul id="list"></ul>
+  <button class="clear" id="clear" hidden>Убрать выполненные</button>
+</main>
+
+<div class="dock"><div class="dock-in">
+  <div class="add">
+    <input id="inp" type="text" placeholder="Новая задача" enterkeyhint="done" autocomplete="off" maxlength="200">
+    <button id="plus" aria-label="Добавить задачу">+</button>
+  </div>
+  <button class="go" id="go">Сделал</button>
+</div></div>
+
+<script>
+(function(){
+  var KEY='tasks-v1', tasks=[], busy=false;
+  var $=function(id){return document.getElementById(id)};
+  var list=$('list'), go=$('go');
+
+  try{ var raw=localStorage.getItem(KEY); if(raw) tasks=JSON.parse(raw)||[]; }catch(e){ tasks=[]; }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(tasks)); }catch(e){} }
+
+  var d=new Date();
+  var s=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  $('date').textContent=s.charAt(0).toUpperCase()+s.slice(1);
+
+  function esc(t){var e=document.createElement('div');e.textContent=t;return e.innerHTML}
+
+  function render(){
+    var firstOpen=-1, done=0;
+    tasks.forEach(function(t,i){ if(t.done) done++; else if(firstOpen<0) firstOpen=i; });
+    list.innerHTML='';
+    if(!tasks.length){
+      list.innerHTML='<div class="empty">Список пуст.<br>Впишите первую задачу внизу.</div>';
+    }
+    tasks.forEach(function(t,i){
+      var li=document.createElement('li');
+      li.dataset.id=t.id;
+      li.className=(t.done?'done ':'')+(i===firstOpen?'current':'');
+      li.innerHTML='<button class="dot" aria-label="Отметить">'+(t.done?'✓':'')+'</button>'+
+        '<div class="txt"><span>'+esc(t.text)+'</span></div>'+
+        '<button class="del" aria-label="Удалить">×</button>';
+      list.appendChild(li);
+    });
+    var total=tasks.length;
+    $('fill').style.width=(total?Math.round(done/total*100):0)+'%';
+    $('count').textContent=total?('Сделано '+done+' из '+total):'';
+    $('clear').hidden=!done;
+    if(!total){ go.textContent='Сделал'; go.disabled=true; }
+    else if(firstOpen<0){ go.textContent='Всё сделано'; go.disabled=true; }
+    else { go.textContent='Сделал'; go.disabled=false; }
+  }
+
+  function complete(id){
+    if(busy) return;
+    var t=tasks.filter(function(x){return x.id===id})[0];
+    if(!t) return;
+    if(t.done){ t.done=false; save(); render(); return; }
+    var li=list.querySelector('li[data-id="'+id+'"]');
+    busy=true; go.disabled=true;
+    if(li) li.classList.add('striking');
+    setTimeout(function(){ t.done=true; save(); busy=false; render(); },750);
+  }
+
+  function addTask(){
+    var v=$('inp').value.trim();
+    if(!v) return;
+    tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v,done:false});
+    $('inp').value=''; save(); render();
+  }
+
+  go.addEventListener('click',function(){
+    var t=tasks.filter(function(x){return !x.done})[0];
+    if(t) complete(t.id);
+  });
+  list.addEventListener('click',function(e){
+    var li=e.target.closest('li'); if(!li) return;
+    var id=li.dataset.id;
+    if(e.target.closest('.del')){ tasks=tasks.filter(function(x){return x.id!==id}); save(); render(); return; }
+    complete(id);
+  });
+  $('plus').addEventListener('click',addTask);
+  $('inp').addEventListener('keydown',function(e){ if(e.key==='Enter') addTask(); });
+  $('clear').addEventListener('click',function(){ tasks=tasks.filter(function(x){return !x.done}); save(); render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
